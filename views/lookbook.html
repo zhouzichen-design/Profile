@@ -122,6 +122,52 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .lk-close{position:absolute;right:32px;top:22px}
 .lk-nav{position:absolute;left:max(4vw,calc(50% - 560px));bottom:26px;display:flex;gap:10px;align-items:center;color:var(--muted)}
 
+/* receipt figures are zoomable */
+.flow figure,.outfit figure{cursor:zoom-in;transition:border-color .25s,transform .35s var(--ease),box-shadow .25s}
+.flow figure:hover,.outfit figure:hover{border-color:#111;transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.flow figure:after,.outfit figure:after{content:"";position:absolute;right:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4FF3A' stroke-width='3'%3E%3Cpath d='M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6'/%3E%3C/svg%3E") center/7px no-repeat;opacity:.5;transition:opacity .25s,transform .25s}
+.flow figure:hover:after,.outfit figure:hover:after{opacity:1;transform:scale(1.15)}
+.outfit figure{position:relative}
+
+/* zoom proof viewer */
+.zoom{position:fixed;inset:0;z-index:90;display:none;background:rgba(7,7,7,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.zoom.open{display:block}
+.z-stage{position:absolute;inset:72px 96px 118px;display:grid;place-items:center}
+.z-card{position:relative;background:var(--paper);color:#111;font-family:'JetBrains Mono',monospace;padding:18px 18px 16px;box-shadow:0 40px 90px rgba(0,0,0,.6);max-width:100%;transform-origin:0 0}
+.z-card:before,.z-card:after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) 0 0/12px 8px repeat-x}
+.z-card:before{top:-8px;transform:scaleY(-1)}
+.z-card:after{bottom:-8px}
+.z-top,.z-bot{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.z-top{padding-bottom:12px;border-bottom:1px dashed #9b998f}
+.z-top .lk{display:flex;align-items:center;gap:8px}
+.z-top .lk i{width:7px;height:7px;border-radius:50%;background:#111;box-shadow:0 0 0 2px var(--lime)}
+.z-chip{padding:4px 9px;border-radius:999px;border:1px solid #111;font-size:9.5px;letter-spacing:.12em}
+.z-chip.ai{background:#111;color:var(--lime);border-color:#111}
+.z-chip.bd{background:var(--lime);border-color:var(--lime)}
+.z-img{margin:14px 0;background:#fff;border:1px solid #d8d5cc;border-radius:4px;display:grid;place-items:center;overflow:hidden;width:var(--zw);height:var(--zh)}
+.z-img img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.z-img{position:relative}.z-img:before{content:'LOADING';position:absolute;inset:0;display:grid;place-items:center;font-size:10px;letter-spacing:.2em;color:#9b998f;animation:zl 1s ease-in-out infinite alternate}
+.z-img img{position:relative;z-index:1}
+@keyframes zl{from{opacity:.3}to{opacity:1}}
+.z-bot{padding-top:12px;border-top:1px dashed #9b998f;align-items:flex-end}
+.z-bot .nm{font-family:'Noto Sans SC','Inter Tight';font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#111}
+.z-bot .cat{color:#6b6a66;margin-top:4px;font-size:9.5px}
+.z-bot .bc{width:86px;height:26px;flex:none;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 12px)}
+.z-x{position:absolute;right:28px;top:22px}
+.z-cnt{position:absolute;left:32px;top:32px;color:var(--muted)}
+.z-cnt b{color:var(--lime);font-weight:400}
+.z-arr{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px}
+.z-arr.l{left:28px}.z-arr.r{right:28px}
+.z-strip{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(20,20,19,.7);max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
+.z-strip::-webkit-scrollbar{display:none}
+.z-strip button{flex:none;width:52px;height:52px;border-radius:8px;background:#fff;overflow:hidden;opacity:.45;outline:2px solid transparent;outline-offset:2px;transition:opacity .25s,outline-color .25s}
+.z-strip button img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.z-strip button:hover{opacity:.8}
+.z-strip button.on{opacity:1;outline-color:var(--lime)}
+.z-strip .sep{flex:none;width:1px;height:28px;background:var(--line);margin:0 4px}
+.z-strip .ar{flex:none;color:var(--dim);font-size:11px}
+@media (max-width:820px){.z-stage{inset:64px 12px 96px}.z-arr{display:none}.z-x{right:12px;top:12px}.z-cnt{left:16px;top:24px}.z-strip{bottom:16px}.z-strip button{width:44px;height:44px}.z-bot .bc{display:none}.z-bot .nm{font-size:14px}}
+
 /* poster */
 .poster{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(7,7,7,.92)}
 .poster.open{display:grid}
@@ -167,6 +213,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="lk-nav mono" id="lkNav"></div>
 </section>
 
+<div class="zoom" id="zoom" role="dialog" aria-modal="true">
+  <div class="z-cnt mono" id="zCnt"></div>
+  <button class="round z-x" id="zX"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button class="round z-arr l" id="zL"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="round z-arr r" id="zR"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="z-stage" id="zStage"><div class="z-card" id="zCard">
+    <div class="z-top"><span class="lk"><i></i><span id="zLook"></span></span><span class="z-chip" id="zChip"></span></div>
+    <div class="z-img"><img id="zImg" alt=""></div>
+    <div class="z-bot"><div><div class="nm" id="zNm"></div><div class="cat" id="zCat"></div></div><div class="bc"></div></div>
+  </div></div>
+  <div class="z-strip" id="zStrip"></div>
+</div>
 <div class="poster" id="poster"><img id="posterImg" alt="Key visual"></div>
 
 <script>
@@ -176,11 +234,11 @@ document.documentElement.lang=LANG==='en'?'en':'zh-CN';
 const T={zh:{girls:'女中童',ring:'环形',grid:'索引',poster:'主视觉海报',close:'关闭',back:'返回',
   hint:'拖动 / 滚轮 旋转<br>点击 <b>正前方</b> 模特 查看单品',nav:'<span>ESC 返回</span><span>·</span><span>← → 切换</span>',
   series:'女中童快反系列',board:'搭配方案',boardNote:'单品线稿 → 款式图<br>→ 搭配板 → 上身<br>同一套 AI 工作流完成',
-  total:'整组交付',prev:'← 上一套',next:'下一套 →'},
+  total:'整组交付',prev:'← 上一套',next:'下一套 →',kSketch:'线稿',kFlat:'AI 款式图',kBoard:'搭配板',boardNm:'整套搭配方案',zClose:'关闭大图'},
  en:{girls:'Girls',ring:'Ring',grid:'Index',poster:'Key visual',close:'Close',back:'Back',
   hint:'Drag / scroll to rotate<br>Click the <b>front</b> look for pieces',nav:'<span>ESC back</span><span>·</span><span>← → switch</span>',
   series:'Girls’ Rapid-Response',board:'Outfit board',boardNote:'Sketch → flat<br>→ outfit board → on-model<br>one AI workflow',
-  total:'Delivered',prev:'← Prev look',next:'Next look →'}}[LANG];
+  total:'Delivered',prev:'← Prev look',next:'Next look →',kSketch:'Sketch',kFlat:'AI flat',kBoard:'Board',boardNm:'Full outfit board',zClose:'Close'}}[LANG];
 const tx=(o)=>typeof o==='object'?o[LANG]:o;
 // item names are descriptive; numbers = sketch_/flat_ index
 const PROJECTS={
@@ -292,8 +350,12 @@ function showDots(){
 function hot(k,on){document.querySelectorAll(`.dot[data-k="${k}"],.item[data-k="${k}"]`).forEach(e=>e.classList.toggle('hot',on))}
 function buildReceipt(i){
   const L=lookData(i),pr=$('#printer'),key=P.key,now=new Date();
-  const items=L.d.map(([it],k)=>{const nm=tx(P.items[it][0]),cat=P.items[it][1];return `<div class="item" data-k="${k}"><span class="n">${pad(k+1)}</span><div><div class="nm">${nm}</div><div class="cat">${cat} · STYLE ${pad(it)}</div><div class="flow"><figure><img src="${BASE}${key}/sketch_${pad(it)}.jpg"><figcaption>SKETCH</figcaption></figure><span class="arr">→</span><figure><img src="${BASE}${key}/flat_${pad(it)}.jpg"><figcaption>AI FLAT</figcaption></figure></div></div></div>`}).join('');
-  const outfit=L.o?`<div class="hr"></div><div class="row"><span>${T.board}</span><span>BOARD ${pad(L.o)}</span></div><div class="outfit" style="margin-top:10px"><figure><img src="${BASE}${key}/outfit_${pad(L.o)}.jpg"></figure><div style="color:#6b6a66;line-height:1.7;font-size:10px">${T.boardNote}</div></div>`:'';
+  const items=L.d.map(([it],k)=>{const nm=tx(P.items[it][0]),cat=P.items[it][1];return `<div class="item" data-k="${k}"><span class="n">${pad(k+1)}</span><div><div class="nm">${nm}</div><div class="cat">${cat} · STYLE ${pad(it)}</div><div class="flow"><figure data-z="${2*k}"><img src="${BASE}${key}/sketch_${pad(it)}.jpg" alt=""><figcaption>SKETCH</figcaption></figure><span class="arr">→</span><figure data-z="${2*k+1}"><img src="${BASE}${key}/flat_${pad(it)}.jpg" alt=""><figcaption>AI FLAT</figcaption></figure></div></div></div>`}).join('');
+  const outfit=L.o?`<div class="hr"></div><div class="row"><span>${T.board}</span><span>BOARD ${pad(L.o)}</span></div><div class="outfit" style="margin-top:10px"><figure data-z="${2*L.d.length}"><img src="${BASE}${key}/outfit_${pad(L.o)}.jpg"></figure><div style="color:#6b6a66;line-height:1.7;font-size:10px">${T.boardNote}</div></div>`:'';
+  ZL=[];L.d.forEach(([it],k)=>{const nm=tx(P.items[it][0]),cat=`${P.items[it][1]} · STYLE ${pad(it)}`;
+    ZL.push({src:`${BASE}${key}/sketch_${pad(it)}.jpg`,kind:'s',nm,cat,k},{src:`${BASE}${key}/flat_${pad(it)}.jpg`,kind:'f',nm,cat,k})});
+  if(L.o)ZL.push({src:`${BASE}${key}/outfit_${pad(L.o)}.jpg`,kind:'b',nm:tx(T.boardNm),cat:`${P.season} · BOARD ${pad(L.o)}`,k:-1});
+  zLookTxt=`Look ${pad(i+1)} / ${pad(N)}`;
   $('#receipt').innerHTML=`
     <div class="r-h"><div class="brand">Zichen Zhou</div><div class="s">AIGC LOOKBOOK · ${P.season}</div><div class="s">${P.label} ${T.series}</div></div>
     <div class="hr"></div>
@@ -324,7 +386,37 @@ $('#caseClose').onclick=closeCase;
 $('#tRing').textContent=T.ring;$('#tGrid').textContent=T.grid;$('#hint').innerHTML=T.hint;$('#lkNav').innerHTML=T.nav;
 $('#posterBtn').title=T.poster;$('#caseClose').title=T.close;$('#lkClose').title=T.back;
 $('#posterBtn').onclick=()=>$('#poster').classList.add('open');$('#poster').onclick=()=>$('#poster').classList.remove('open');
+// ---- zoom proof viewer ----
+let ZL=[],zi=0,zLookTxt='',zOpen=false;const zoom=$('#zoom');
+function zFit(src){const st=$('#zStage').getBoundingClientRect(),im=new Image();im.src=src;
+  const apply=()=>{const ar=(im.naturalWidth/im.naturalHeight)||1,mw=st.width-38,mh=st.height-160;let h=Math.min(mh,820),w=h*ar;if(w>mw){w=mw;h=w/ar}
+    zoom.style.setProperty('--zw',Math.round(w)+'px');zoom.style.setProperty('--zh',Math.round(h)+'px')};
+  if(im.complete&&im.naturalWidth)apply();else{im.onload=apply;apply()}}
+function zFill(){const z=ZL[zi],chip=$('#zChip');
+  $('#zImg').src=z.src;zFit(z.src);
+  $('#zLook').textContent=zLookTxt+(z.k>=0?` · ${pad(z.k+1)}`:'');
+  chip.textContent=z.kind==='s'?T.kSketch:z.kind==='f'?T.kFlat:T.kBoard;chip.className='z-chip'+(z.kind==='f'?' ai':z.kind==='b'?' bd':'');
+  $('#zNm').textContent=z.nm;$('#zCat').textContent=z.cat;
+  $('#zCnt').innerHTML=`<b>●</b> ${pad(zi+1)} / ${pad(ZL.length)}`;
+  [...$('#zStrip').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.z===zi));
+  const on=$('#zStrip .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function zBuildStrip(){let h='',prevK=null;ZL.forEach((z,j)=>{if(j&&z.k!==prevK)h+='<span class="sep"></span>';else if(j)h+='<span class="ar">→</span>';prevK=z.k;h+=`<button data-z="${j}"><img src="${z.src}" alt=""></button>`});$('#zStrip').innerHTML=h}
+function openZoom(j,fromEl){zi=j;zOpen=true;zBuildStrip();zoom.classList.add('open');zFill();
+  const card=$('#zCard');if(fromEl){requestAnimationFrame(()=>{const a=fromEl.getBoundingClientRect(),b=$('.z-img').getBoundingClientRect(),c=card.getBoundingClientRect(),s=a.width/b.width;
+    card.animate([{transform:`translate(${a.left-c.left-(b.left-c.left)*s}px,${a.top-c.top-(b.top-c.top)*s}px) scale(${s})`,opacity:.4},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'})})}
+  zoom.animate([{opacity:0},{opacity:1}],{duration:260})}
+function closeZoom(){zoom.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>{zoom.classList.remove('open');zOpen=false}}
+function zGo(d){if(ZL.length<2)return;zi=(zi+d+ZL.length)%ZL.length;const im=$('#zImg');
+  im.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-d*24}px)`}],{duration:150}).onfinish=()=>{zFill();im.animate([{opacity:0,transform:`translateX(${d*24}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'})}}
+$('#receipt').addEventListener('click',e=>{const f=e.target.closest('figure[data-z]');if(f)openZoom(+f.dataset.z,f)});
+$('#zX').onclick=closeZoom;$('#zL').onclick=()=>zGo(-1);$('#zR').onclick=()=>zGo(1);$('#zX').title=T.zClose;
+zoom.addEventListener('click',e=>{if(e.target===zoom||e.target.id==='zStage')closeZoom()});
+$('#zStrip').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b){const j=+b.dataset.z;if(j!==zi)zGo(j-zi)}});
+let zx=null;zoom.addEventListener('touchstart',e=>{zx=e.touches[0].clientX},{passive:true});
+zoom.addEventListener('touchend',e=>{if(zx===null)return;const dx=e.changedTouches[0].clientX-zx;zx=null;if(Math.abs(dx)>50)zGo(dx<0?1:-1)});
+addEventListener('resize',()=>{if(zOpen)zFit(ZL[zi].src)});
 addEventListener('keydown',e=>{
+  if(zOpen){if(e.key==='Escape')closeZoom();if(e.key==='ArrowRight')zGo(1);if(e.key==='ArrowLeft')zGo(-1);return}
   if($('#poster').classList.contains('open')){if(e.key==='Escape')$('#poster').classList.remove('open');return}
   if(lookOpen){if(e.key==='Escape')closeLook();if(e.key==='ArrowRight')swap(1);if(e.key==='ArrowLeft')swap(-1);return}
   if(e.key==='Escape')closeCase();
