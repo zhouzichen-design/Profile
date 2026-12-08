@@ -84,9 +84,31 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 body.cut .card .ph{background:transparent;box-shadow:none;overflow:visible;outline:none!important}
 body.cut .card .shade{display:none}
 body.cut .card img{filter:brightness(var(--b,1)) drop-shadow(0 18px 22px rgba(0,0,0,.35));transition:filter .2s}
-body.cut .card .ph:before{content:"";position:absolute;left:16%;right:16%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
-body.cut .card .ph:after{content:"";position:absolute;left:10%;right:10%;bottom:-2.2%;height:6%;border-radius:50%;border:1.5px solid var(--lime);box-shadow:0 0 22px rgba(212,255,58,.35),inset 0 0 14px rgba(212,255,58,.2);opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s var(--ease);pointer-events:none}
-body.cut .card.front .ph:after{opacity:1;transform:none}
+body.cut .card .pod:before{content:"";position:absolute;left:16%;right:16%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+body.cut .card .pod:after{content:"";position:absolute;left:10%;right:10%;bottom:-2.2%;height:6%;border-radius:50%;border:1.5px solid var(--lime);box-shadow:0 0 22px rgba(212,255,58,.35),inset 0 0 14px rgba(212,255,58,.2);opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s var(--ease);pointer-events:none}
+body.cut .card.front .pod:after{opacity:1;transform:none}
+.card .pod{position:absolute;inset:0;pointer-events:none}
+body:not(.cut) .card .pod{display:none}
+body.cut .card.duo .pod:before{left:-4%;right:-4%}
+body.cut .card.duo .pod:after{left:-10%;right:-10%}
+body.cut .card .ph{--k:1}
+body.cut .card img{filter:brightness(calc(var(--b,1) * var(--k,1))) drop-shadow(0 18px 22px rgba(0,0,0,.35))}
+.pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}
+.pips b{width:5px;height:5px;border-radius:50%;border:1px solid var(--lime);transition:background .3s}
+.pips b.on{background:var(--lime)}
+/* look view: two states on one turntable */
+.look .fig .ph.ghost{display:none}
+.look .fig.duo .ph.ghost{display:block}
+.look .fig .ph{will-change:transform}
+body.cut .look .fig .ph img{filter:brightness(var(--k,1)) drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+@media (max-width:820px){.lk-meta:has(.sseg.show) #lkProj{display:none}.sseg .cap{display:none}.sseg button{padding:5px 10px}}
+.sseg{display:none;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(20,20,19,.6);backdrop-filter:blur(10px)}
+.sseg.show{display:flex}
+.sseg button{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:500 11px 'Inter Tight','Noto Sans SC';color:var(--muted);text-transform:none;letter-spacing:0;transition:background .3s,color .3s}
+.sseg button i{width:6px;height:6px;border-radius:50%;border:1px solid currentColor}
+.sseg button.on{background:var(--lime);color:#000}
+.sseg button.on i{background:#000;border-color:#000}
+.sseg .cap{padding:0 8px 0 10px;color:var(--dim);font-size:9.5px;letter-spacing:.12em}
 body.cut .card .tag{top:auto;bottom:-15%;left:50%;transform:translateX(-50%);white-space:nowrap}
 body.cut .look .fig .ph{background:transparent;box-shadow:none;overflow:visible}
 body.cut .look .fig .ph:before{content:"";position:absolute;left:14%;right:14%;bottom:-1%;height:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
@@ -241,9 +263,9 @@ body.cut .fly img{object-fit:contain}
 <div class="hint mono" id="hint"></div>
 
 <section class="look" id="look">
-  <div class="lk-meta mono"><span style="color:var(--lime)" id="lkIdx"></span><span id="lkProj" style="color:var(--muted)"></span></div>
+  <div class="lk-meta mono"><span style="color:var(--lime)" id="lkIdx"></span><span id="lkProj" style="color:var(--muted)"></span><div class="sseg mono" id="sSeg"></div></div>
   <button class="round lk-close" id="lkClose" title="返回"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-  <div class="fig" id="fig"><div class="ph"><img id="figImg" alt=""></div></div>
+  <div class="fig" id="fig"><div class="ph ghost" id="figGhost"><img alt=""></div><div class="ph" id="figMain"><img id="figImg" alt=""></div></div>
   <div class="printer" id="printer">
     <div class="slot"><span class="mono">AI · PRINT</span><i></i></div>
     <div class="paperwrap"><div class="receipt" id="receipt"></div></div>
@@ -272,11 +294,11 @@ document.documentElement.lang=LANG==='en'?'en':'zh-CN';
 const T={zh:{girls:'女中童',ring:'环形',grid:'索引',poster:'主视觉海报',close:'关闭',back:'返回',
   hint:'拖动 / 滚轮 旋转<br>点击 <b>正前方</b> 模特 查看单品',nav:'<span>ESC 返回</span><span>·</span><span>← → 切换</span>',
   series:'女中童快反系列',board:'搭配方案',boardNote:'单品线稿 → 款式图<br>→ 搭配板 → 上身<br>同一套 AI 工作流完成',
-  total:'整组交付',prev:'← 上一套',next:'下一套 →',kSketch:'线稿',kFlat:'AI 款式图',kBoard:'搭配板',boardNm:'整套搭配方案',zClose:'关闭大图',launchT:'市场落地 · 品牌官宣',launchBadge:'品牌官方发布 · 非本人设计',launchNote:'<b>ⓘ 素材归属：</b>本区图片为品牌官方发布素材，仅用于佐证项目的最终落地；官宣图不属于本人设计交付。',views:{FRONT:'正面',SIDE:'侧面',BACK:'背面',PRODUCT:'产品图'},more:'系列其他单品',noItems:'本套的单品图未收录，系列单品见下方。'},
+  total:'整组交付',prev:'← 上一套',next:'下一套 →',kSketch:'线稿',kFlat:'AI 款式图',kBoard:'搭配板',boardNm:'整套搭配方案',zClose:'关闭大图',launchT:'市场落地 · 品牌官宣',launchBadge:'品牌官方发布 · 非本人设计',launchNote:'<b>ⓘ 素材归属：</b>本区图片为品牌官方发布素材，仅用于佐证项目的最终落地；官宣图不属于本人设计交付。',views:{FRONT:'正面',SIDE:'侧面',BACK:'背面',PRODUCT:'产品图'},more:'系列其他单品',stA:'外套敞开',stB:'外套闭合',ways:'两种穿法',waysR:'穿法 · 敞开 / 闭合',noItems:'本套的单品图未收录，系列单品见下方。'},
  en:{girls:'Girls',ring:'Ring',grid:'Index',poster:'Key visual',close:'Close',back:'Back',
   hint:'Drag / scroll to rotate<br>Click the <b>front</b> look for pieces',nav:'<span>ESC back</span><span>·</span><span>← → switch</span>',
   series:'Girls’ Rapid-Response',board:'Outfit board',boardNote:'Sketch → flat<br>→ outfit board → on-model<br>one AI workflow',
-  total:'Delivered',prev:'← Prev look',next:'Next look →',kSketch:'Sketch',kFlat:'AI flat',kBoard:'Board',boardNm:'Full outfit board',zClose:'Close',launchT:'Market launch · Official campaign',launchBadge:'Official brand material · Not my design',launchNote:'<b>ⓘ Asset credit:</b> official brand campaign images, shown only as evidence of the project’s market launch; they were not designed by me.',views:{FRONT:'Front',SIDE:'Side',BACK:'Back',PRODUCT:'Product'},more:'More in the series',noItems:'Product visuals for this look aren’t in the set—see the series below.'}}[LANG];
+  total:'Delivered',prev:'← Prev look',next:'Next look →',kSketch:'Sketch',kFlat:'AI flat',kBoard:'Board',boardNm:'Full outfit board',zClose:'Close',launchT:'Market launch · Official campaign',launchBadge:'Official brand material · Not my design',launchNote:'<b>ⓘ Asset credit:</b> official brand campaign images, shown only as evidence of the project’s market launch; they were not designed by me.',views:{FRONT:'Front',SIDE:'Side',BACK:'Back',PRODUCT:'Product'},more:'More in the series',stA:'Open',stB:'Zipped',ways:'2 ways',waysR:'Worn open / zipped',noItems:'Product visuals for this look aren’t in the set—see the series below.'}}[LANG];
 const tx=(o)=>typeof o==='object'?o[LANG]:o;
 // item names are descriptive; numbers = sketch_/flat_ index
 const PROJECTS={
@@ -285,13 +307,13 @@ const PROJECTS={
     items:{1:[{zh:'扎染星兔印花 T 恤',en:'Tie-dye star bunny tee'},'TOP'],2:[{zh:'蝴蝶结星星 T 恤',en:'Bow & star tee'},'TOP'],3:[{zh:'小猫贴布 T 恤',en:'Kitten appliqué tee'},'TOP'],4:[{zh:'吊带叠穿 T 恤 · 蓝',en:'Layered cami tee · blue'},'TOP'],5:[{zh:'吊带叠穿 T 恤 · 灰',en:'Layered cami tee · grey'},'TOP'],6:[{zh:'印花 T 恤短裤套装',en:'Print tee & shorts set'},'SET'],7:[{zh:'星点背心连衣裙 · 蓝',en:'Star-dot pinafore dress · blue'},'DRESS'],8:[{zh:'碎花背心连衣裙 · 米',en:'Floral pinafore dress · cream'},'DRESS'],9:[{zh:'侧织带阔腿裤 · 米白',en:'Side-stripe wide pants · ivory'},'BOTTOM'],10:[{zh:'侧织带阔腿裤 · 藏青',en:'Side-stripe wide pants · navy'},'BOTTOM'],11:[{zh:'双层百褶裙',en:'Double-layer pleated skirt'},'BOTTOM']},
     looks:[[[1,50,33],[9,50,70]],[[2,50,32],[11,50,60]],[[3,50,33],[10,50,70]],[[4,50,33],[9,50,70]],[[5,50,33],[10,50,70]],[[6,52,34]],[[7,50,40],[10,50,80]],[[8,50,45]]]},
   '10d':{key:'10d_girl',cut:true,label:'10D',title:{zh:['女中童','快反系列'],en:['Girls’','Rapid-Response']},season:'10D WINTER',
-    stats:[[{zh:'线稿',en:'Sketches'},15],[{zh:'款式图',en:'Flats'},15],[{zh:'搭配',en:'Boards'},11],[{zh:'上身',en:'Looks'},17]],
+    stats:[[{zh:'线稿',en:'Sketches'},15],[{zh:'款式图',en:'Flats'},15],[{zh:'搭配',en:'Boards'},11],[{zh:'上身图',en:'On-model'},17]],
     items:{1:[{zh:'波点连帽羽绒服 · 紫',en:'Polka-dot hooded puffer · lilac'},'OUTER'],2:[{zh:'翅膀刺绣羽绒服 · 冰蓝',en:'Wing-embroidered puffer · ice blue'},'OUTER'],3:[{zh:'波点徽章羽绒服 · 白',en:'Polka-dot patch puffer · white'},'OUTER'],4:[{zh:'格纹徽章羽绒服 · 薄荷',en:'Check patch puffer · mint'},'OUTER'],5:[{zh:'格纹连帽羽绒服',en:'Check hooded puffer'},'OUTER'],6:[{zh:'连帽短款羽绒服 · 冰蓝',en:'Cropped hooded puffer · ice blue'},'OUTER'],7:[{zh:'星星拼袖针织开衫',en:'Star knit zip hoodie'},'OUTER'],8:[{zh:'毛领波点外套',en:'Fleece-hood polka-dot jacket'},'OUTER'],9:[{zh:'星星翻领毛衣',en:'Star shawl-collar sweater'},'KNIT'],10:[{zh:'爱心提花毛衣',en:'Heart jacquard sweater'},'KNIT'],11:[{zh:'字母荷叶边卫衣',en:'Logo ruffle-hem sweatshirt'},'TOP'],12:[{zh:'条纹假两件裙裤',en:'Stripe skirt-leggings'},'BOTTOM'],13:[{zh:'灰色休闲卫裤',en:'Grey jogger pants'},'BOTTOM'],14:[{zh:'波点阔腿裤',en:'Polka-dot wide pants'},'BOTTOM'],15:[{zh:'灰色百褶裙',en:'Grey pleated skirt'},'BOTTOM']},
     // [item,x%,y%] ; o = outfit board index
     looks:[{o:1,d:[[10,50,34],[12,50,70]]},{o:2,d:[[1,50,36],[12,50,74]]},{o:3,d:[[2,34,36],[10,51,30],[12,50,74]]},{o:3,d:[[2,50,36],[12,50,74]]},{o:4,d:[[9,50,34],[14,50,72]]},{o:5,d:[[3,34,38],[9,51,31],[14,50,74]]},{o:5,d:[[3,50,38],[14,50,74]]},{o:6,d:[[11,50,33],[15,50,62]]},{o:6,d:[[11,50,33],[15,50,62]]},{o:7,d:[[4,33,38],[11,51,30],[15,50,64]]},{o:7,d:[[4,50,38],[15,50,64]]},{o:8,d:[[8,33,40],[11,51,32],[15,50,64]]},{o:8,d:[[8,50,40],[15,50,64]]},{o:9,d:[[7,50,36],[13,50,72]]},{o:10,d:[[5,33,38],[7,51,32],[13,50,74]]},{o:10,d:[[5,50,38],[13,50,74]]},{o:11,d:[[6,33,38],[7,51,32],[13,50,74]]},{o:11,d:[[6,50,38],[13,50,74]]}]}
 };
-// m = model image number; 10D look 09 retired
-PROJECTS['10d'].looks.forEach((L,i)=>L.m=i+1);PROJECTS['10d'].looks.splice(8,1);
+// 10D: one look per outfit; s = states (open jacket first, then zipped), m = model image number. model_09 retired.
+{const o=PROJECTS['10d'].looks;PROJECTS['10d'].looks=[[1],[2],[3,4],[5],[6,7],[8],[10,11],[12,13],[14],[15,16],[17,18]].map(g=>({o:o[g[0]-1].o,s:g.map(m=>({m,d:o[m-1].d}))}))}
 PROJECTS.wind={key:'wind_friends',label:'WIND',season:'WIND FRIENDS',crumb:'AIGC · Product Visualization',flowLabel:'PRODUCT → ON-MODEL',
   pill:{zh:'风的朋友',en:'Wind Friends'},series:{zh:'风的朋友系列',en:'Friends of the Wind'},
   title:{zh:['风的朋友','产品视觉'],en:['Friends of','the Wind']},
@@ -314,20 +336,28 @@ PROJECTS.wind={key:'wind_friends',label:'WIND',season:'WIND FRIENDS',crumb:'AIGC
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const ring=$('#ring'),scene=$('#scene');
+let frontSince=0,spunFront=-1;
 let P,N,step,R,rot=0,tgt=0,cards=[],mode='ring',lookOpen=false,cur=0,li=0,lastInput=performance.now(),hover=false;
 
 $('#pills').innerHTML=Object.entries(PROJECTS).map(([k,p])=>`<button class="pill" data-p="${k}">${p.pill?tx(p.pill):p.label+' '+T.girls} <sup>${p.looks.length}</sup></button>`).join('');
 document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>load(b.dataset.p));
 
-function modelSrc(i){const L=P.looks[i];return P.model?P.model(i):`${BASE}${P.key}/model_${pad((L&&L.m)||i+1)}.${P.cut?'webp':'jpg'}`}
+function nStates(i){const L=P.looks[i];return L&&L.s?L.s.length:1}
+function modelSrc(i,st=0){const L=P.looks[i];if(P.model)return P.model(i);const m=L&&L.s?L.s[st].m:(L&&L.m)||i+1;return `${BASE}${P.key}/model_${pad(m)}.${P.cut?'webp':'jpg'}`}
+// turntable: two figures on one pod, billboarded so both always face the viewer
+const DUO_REST=28;
+function duoPlace(c,r){const a=c._a;c.querySelectorAll('.ph').forEach((ph,k)=>{const ang=a+180*k,z=Math.cos(ang*Math.PI/180),sc=.9+.1*(z+1)/2;
+  ph.style.transform=`rotateY(${ang}deg) translateZ(${r}px) rotateY(${-ang}deg) scale(${sc.toFixed(3)})`;ph.style.setProperty('--k',(.5+.5*(z+1)/2).toFixed(3))})}
+function duoState(c){return ((Math.round((c._t-DUO_REST)/180)%2)+2)%2}
+function duoSpin(c){if(!c.classList.contains('duo'))return;c._t+=180;c._last=performance.now();c.querySelectorAll('.pips b').forEach((b,k)=>b.classList.toggle('on',k===duoState(c)))}
 function load(k){
   P=PROJECTS[k];document.body.classList.toggle('cut',!!P.cut);N=P.looks.length;step=360/N;
   document.querySelectorAll('.pill').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
   const vw=innerWidth, cw=Math.max(118,Math.min(P.cut?(N>10?205:250):N<8?230:190,vw*(P.cut?(N>10?.14:.18):N>10?.11:N<8?.16:.135)));
   ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',cw*1.78+'px');
   R=Math.max(cw*1.25, (cw+ (N>10?26:60))*N/(2*Math.PI));
-  ring.innerHTML=Array.from({length:N},(_,i)=>`<div class="card" data-i="${i}"><div class="ph"><img src="${modelSrc(i)}" alt="Look ${i+1}" draggable="false"></div><div class="shade"></div><span class="tag mono">Look ${pad(i+1)}</span></div>`).join('');
-  cards=[...ring.children];rot=tgt=0;
+  ring.innerHTML=Array.from({length:N},(_,i)=>{const ns=nStates(i);return `<div class="card${ns>1?' duo':''}" data-i="${i}"><div class="pod"></div>${Array.from({length:ns},(_,st)=>`<div class="ph" data-s="${st}"><img src="${modelSrc(i,st)}" alt="Look ${i+1}" draggable="false"></div>`).join('')}<div class="shade"></div><span class="tag mono">Look ${pad(i+1)}${ns>1?'<i class="pips"><b class="on"></b><b></b></i>':''}</span></div>`}).join('');
+  cards=[...ring.children];rot=tgt=0;cards.forEach(c=>{c._a=c._t=DUO_REST;c._last=0});frontSince=performance.now();spunFront=-1;
   $('#hIdx').textContent=`${P.season} — AIGC Workflow`;
   $('#hTitle').innerHTML=`<span class="reveal">${tx(P.title).map((t,i)=>`<span style="animation-delay:${i*.08}s">${t}</span>`).join('<br>')}</span>`;
   $('#hSub').innerHTML=P.stats.map(([a,b])=>`<span>${tx(a)} <b>${b}</b></span>`).join('<span>→</span>');
@@ -350,9 +380,12 @@ function render(){
       c.classList.toggle('front',i===fi&&Math.abs(tgt-rot)<step*.5);
     });
     ring.style.transform=`rotateX(-6deg) translateZ(${-R*.35}px)`;
-    if(fi!==cur){cur=fi;updCounter()}
+    if(fi!==cur){cur=fi;updCounter();frontSince=performance.now()}
+    const fc=cards[fi];if(fc&&fc.classList.contains('duo')&&fc.classList.contains('front')&&!lookOpen&&spunFront!==fi&&performance.now()-frontSince>1100){spunFront=fi;duoSpin(fc);lastInput=performance.now()-900}
+    if(fc&&!fc.classList.contains('front'))spunFront=spunFront===fi?-1:spunFront;
     if(!lookOpen&&!hover&&!dragging&&performance.now()-lastInput>3200){tgt-=step;lastInput=performance.now()-400}
   }
+  const gr=mode==='grid';cards.forEach(c=>{if(!c.classList.contains('duo'))return;const t=gr?90:c._t;c._a+=(t-c._a)*.085;duoPlace(c,c.offsetWidth*(gr?.26:.3))});
   requestAnimationFrame(render);
 }
 function updCounter(){$('#cnt').textContent=`${pad(cur+1)} / ${pad(N)}`;$('#bar').style.width=((cur+1)/N*100)+'%'}
@@ -366,7 +399,7 @@ scene.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-
 scene.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;scene.classList.remove('drag');
   if(moved<6){const el=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.classList&&n.classList.contains('card'));if(el){const i=+el.dataset.i;i===frontIndex()&&Math.abs(tgt-rot)<step*.5?openLook(i):goTo(i)}}
   else{tgt=Math.round((tgt+vx*1.6)/step)*step}lastInput=performance.now()});
-scene.addEventListener('pointerover',e=>{hover=!!(e.target.closest&&e.target.closest('.card'))});
+scene.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('.card');hover=!!c;if(c&&c.classList.contains('duo')&&mode==='ring'&&performance.now()-c._last>1600)duoSpin(c)});
 scene.addEventListener('pointerleave',()=>hover=false);
 let wheelT=0;addEventListener('wheel',e=>{if(lookOpen||mode!=='ring')return;const now=performance.now();if(now-wheelT<260)return;wheelT=now;nudge(Math.sign(e.deltaY||e.deltaX))},{passive:true});
 $('#prev').onclick=()=>nudge(-1);$('#next').onclick=()=>nudge(1);
@@ -391,12 +424,13 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
 ring.addEventListener('click',e=>{if(mode!=='grid')return;const c=e.target.closest('.card');if(c)openLook(+c.dataset.i)});
 
 // look view
-function lookData(i){const L=P.looks[i];return Array.isArray(L)?{d:L}:L}
+function lookData(i){const L=P.looks[i];return Array.isArray(L)?{d:L}:L.s?{...L,d:L.s[0].d}:L}
+let lst=0;
 function openLook(i){
-  li=i;const card=cards[i],src=card.querySelector('img').src,r0=card.querySelector('.ph').getBoundingClientRect();
+  li=i;const card=cards[i],st=card.classList.contains('duo')?duoState(card):0,ph0=card.querySelector(`.ph[data-s="${st}"]`)||card.querySelector('.ph'),src=ph0.querySelector('img').src,r0=ph0.getBoundingClientRect();
   lookOpen=true;const look=$('#look');look.classList.add('open');
-  const fig=$('#fig');fig.style.setProperty('--ar','0.5625');$('#figImg').src=src;fig.style.visibility='hidden';
-  const r1=fig.getBoundingClientRect();
+  const fig=$('#fig');fig.style.setProperty('--ar','0.5625');setFig(i,st);fig.style.visibility='hidden';
+  const r1=$('#figMain').getBoundingClientRect();
   const fly=document.createElement('div');fly.className='fly';fly.innerHTML=`<img src="${src}">`;document.body.appendChild(fly);
   Object.assign(fly.style,{left:r1.left+'px',top:r1.top+'px',width:r1.width+'px',height:r1.height+'px'});
   const sx=r0.width/r1.width,sy=r0.height/r1.height;
@@ -404,9 +438,27 @@ function openLook(i){
   look.animate([{opacity:0},{opacity:1}],{duration:400});
   buildReceipt(i);
 }
+// figure(s) in the look view; a pair sits on one turntable like in the ring
+let lkA=DUO_REST,lkAnim=null;
+function lkPlace(){const fig=$('#fig');if(!fig.classList.contains('duo')){$('#figMain').style.transform='';$('#figMain').style.removeProperty('--k');return}
+  const r=fig.offsetWidth*.3;[$('#figMain'),$('#figGhost')].forEach((ph,k)=>{const ang=lkA+180*k,z=Math.cos(ang*Math.PI/180),sc=.86+.14*(z+1)/2;
+    ph.style.transform=`perspective(1600px) rotateY(${ang}deg) translateZ(${r}px) rotateY(${-ang}deg) scale(${sc.toFixed(3)})`;ph.style.setProperty('--k',(.42+.58*(z+1)/2).toFixed(3));ph.style.zIndex=z>0?2:1})}
+function setFig(i,st){const ns=nStates(i),fig=$('#fig');lst=st;fig.classList.toggle('duo',ns>1);
+  $('#figImg').src=modelSrc(i,st);if(ns>1)$('#figGhost img').src=modelSrc(i,1-st);lkA=DUO_REST;lkPlace();
+  const sg=$('#sSeg');sg.classList.toggle('show',ns>1);
+  if(ns>1){sg.innerHTML=`<span class="cap">${T.ways}</span>`+[T.stA,T.stB].map((t,k)=>`<button data-st="${k}" class="${k===st?'on':''}"><i></i>${t}</button>`).join('');
+    sg.querySelectorAll('button').forEach(b=>b.onclick=()=>toggleState(+b.dataset.st))}}
+function toggleState(to){if(nStates(li)<2||lkAnim)return;if(to===undefined)to=1-lst;if(to===lst)return;
+  $('#fig').querySelectorAll('.dot').forEach(d=>d.remove());
+  $('#sSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.st===to));
+  const t0=performance.now(),D=900,from=DUO_REST;
+  const tick=now=>{const p=Math.min(1,(now-t0)/D),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;lkA=from+180*e;lkPlace();
+    if(p<1)lkAnim=requestAnimationFrame(tick);else{lkAnim=null;setFig(li,to);showDots();const c=cards[li];if(c&&c.classList.contains('duo')&&duoState(c)!==to)duoSpin(c)}};
+  lkAnim=requestAnimationFrame(tick)}
 function showDots(){
-  const fig=$('#fig');fig.querySelectorAll('.dot').forEach(d=>d.remove());
-  lookData(li).d.forEach(([it,x,y],k)=>{const d=document.createElement('button');d.className='dot';d.textContent=pad(k+1);d.style.left=x+'%';d.style.top=y+'%';d.dataset.k=k;fig.appendChild(d);
+  const fig=$('#fig'),host=$('#figMain');fig.querySelectorAll('.dot').forEach(d=>d.remove());
+  const L=P.looks[li],base=lookData(li).d,cur=L&&L.s?L.s[lst].d:base;
+  cur.forEach(([it,x,y])=>{const k=base.findIndex(b=>b[0]===it);const d=document.createElement('button');d.className='dot';d.textContent=pad(k+1);d.style.left=x+'%';d.style.top=y+'%';d.dataset.k=k;host.appendChild(d);
     setTimeout(()=>d.classList.add('in'),120+k*140);
     d.onmouseenter=()=>hot(k,true);d.onmouseleave=()=>hot(k,false);d.onclick=()=>{const el=document.querySelector(`.item[data-k="${k}"]`);el&&el.scrollIntoView({behavior:'smooth',block:'center'})}});
 }
@@ -432,6 +484,7 @@ function buildReceipt(i){
     <div class="r-h"><div class="brand">Zichen Zhou</div><div class="s">AIGC LOOKBOOK · ${P.season}</div><div class="s">${P.series?tx(P.series):P.label+' '+T.series}</div></div>
     <div class="hr"></div>
     <div class="row"><span>LOOK ${pad(i+1)} / ${pad(N)}</span><span>${L.d.length} PCS</span></div>
+    ${nStates(i)>1?`<div class="row" style="margin-top:4px"><span>${T.waysR}</span><span>× 02</span></div>`:''}
     <div class="row" style="color:#6b6a66;margin-top:4px"><span>${P.flowLabel||'SKETCH → ON-MODEL'}</span><span>${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}</span></div>
     <div class="hr"></div>${items}${outfit}
     <div class="hr"></div>
@@ -448,7 +501,8 @@ function buildReceipt(i){
 }
 function swap(dir){
   const i=(li+dir+N)%N;li=i;goTo(i);const img=$('#figImg');
-  img.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*30}px)`}],{duration:180}).onfinish=()=>{img.src=modelSrc(i);img.animate([{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});showDots()};
+  $('#fig').querySelectorAll('.dot').forEach(d=>d.remove());
+  img.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*30}px)`}],{duration:180}).onfinish=()=>{setFig(i,0);img.animate([{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});showDots()};
   buildReceipt(i);
 }
 function closeLook(){const look=$('#look');look.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>{look.classList.remove('open');lookOpen=false;lastInput=performance.now()}}
@@ -490,7 +544,7 @@ addEventListener('resize',()=>{if(zOpen)zFit(ZL[zi].src)});
 addEventListener('keydown',e=>{
   if(zOpen){if(e.key==='Escape')closeZoom();if(e.key==='ArrowRight')zGo(1);if(e.key==='ArrowLeft')zGo(-1);return}
   if($('#poster').classList.contains('open')){if(e.key==='Escape')$('#poster').classList.remove('open');return}
-  if(lookOpen){if(e.key==='Escape')closeLook();if(e.key==='ArrowRight')swap(1);if(e.key==='ArrowLeft')swap(-1);return}
+  if(lookOpen){if(e.key==='Escape')closeLook();if(e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();toggleState()}if(e.key==='ArrowRight')swap(1);if(e.key==='ArrowLeft')swap(-1);return}
   if(e.key==='Escape')closeCase();
   if(e.key==='ArrowRight')nudge(1);if(e.key==='ArrowLeft')nudge(-1);if(e.key==='Enter')openLook(frontIndex());
 });
