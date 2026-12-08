@@ -147,7 +147,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .z-img{margin:14px 0;background:#fff;border:1px solid #d8d5cc;border-radius:4px;display:grid;place-items:center;overflow:hidden;width:var(--zw);height:var(--zh)}
 .z-img img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
 .z-img{position:relative}.z-img:before{content:'LOADING';position:absolute;inset:0;display:grid;place-items:center;font-size:10px;letter-spacing:.2em;color:#9b998f;animation:zl 1s ease-in-out infinite alternate}
-.z-img img{position:relative;z-index:1}
+.z-img img{position:relative;z-index:1;padding:clamp(10px,4%,28px);box-sizing:border-box}
+.flow figure img,.outfit figure img{padding:3px;box-sizing:border-box}.series figure img{padding:2px;box-sizing:border-box}
 @keyframes zl{from{opacity:.3}to{opacity:1}}
 .z-bot{padding-top:12px;border-top:1px dashed #9b998f;align-items:flex-end}
 .z-bot .nm{font-family:'Noto Sans SC','Inter Tight';font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#111}
