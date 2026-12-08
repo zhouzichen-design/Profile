@@ -80,6 +80,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .dot.hot{background:var(--lime);color:#000;transform:scale(1.18)}
 .fly{position:fixed;z-index:70;border-radius:14px;overflow:hidden;pointer-events:none;box-shadow:0 40px 90px rgba(0,0,0,.6);background:#e9e7e2}
 .fly img{width:100%;height:100%;object-fit:cover}
+/* cut-out (transparent) models: no card, figure stands on the floor */
+body.cut .card .ph{background:transparent;box-shadow:none;overflow:visible;outline:none!important}
+body.cut .card .shade{display:none}
+body.cut .card img{filter:brightness(var(--b,1)) drop-shadow(0 18px 22px rgba(0,0,0,.35));transition:filter .2s}
+body.cut .card .ph:before{content:"";position:absolute;left:16%;right:16%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+body.cut .card .ph:after{content:"";position:absolute;left:10%;right:10%;bottom:-2.2%;height:6%;border-radius:50%;border:1.5px solid var(--lime);box-shadow:0 0 22px rgba(212,255,58,.35),inset 0 0 14px rgba(212,255,58,.2);opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s var(--ease);pointer-events:none}
+body.cut .card.front .ph:after{opacity:1;transform:none}
+body.cut .card .tag{top:auto;bottom:-15%;left:50%;transform:translateX(-50%)}
+body.cut .look .fig .ph{background:transparent;box-shadow:none;overflow:visible}
+body.cut .look .fig .ph:before{content:"";position:absolute;left:14%;right:14%;bottom:-1%;height:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
+body.cut .look .fig img{position:relative;object-fit:contain;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+body.cut .fly{background:transparent;box-shadow:none;overflow:visible}
+body.cut .fly img{object-fit:contain}
 
 /* printer + receipt */
 .printer{position:absolute;right:max(4vw,calc(50% - 560px));top:84px;width:min(430px,38vw)}
@@ -280,7 +293,7 @@ const PROJECTS={
 PROJECTS.wind={key:'wind_friends',label:'WIND',season:'WIND FRIENDS',crumb:'AIGC · Product Visualization',flowLabel:'PRODUCT → ON-MODEL',
   pill:{zh:'风的朋友',en:'Wind Friends'},series:{zh:'风的朋友系列',en:'Friends of the Wind'},
   title:{zh:['风的朋友','产品视觉'],en:['Friends of','the Wind']},
-  model:i=>`${BASE}wind_friends/looks/look_${pad(i+1)}.jpg`,
+  cut:true,model:i=>`${BASE}wind_friends/looks/look_${pad(i+1)}.webp`,
   img:n=>`${BASE}wind_friends/products/product_${n}.jpg`,
   launch:['01','02','03','04','05'].map(n=>`${BASE}wind_friends/launch/official_${n}.jpg`),
   stats:[[{zh:'头套方案',en:'Headpieces'},4],[{zh:'成衣单品',en:'Apparel'},6],[{zh:'上身',en:'Looks'},6]],
@@ -306,9 +319,9 @@ document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>load(b.dataset.p));
 
 function modelSrc(i){return P.model?P.model(i):`${BASE}${P.key}/model_${pad(i+1)}.jpg`}
 function load(k){
-  P=PROJECTS[k];N=P.looks.length;step=360/N;
+  P=PROJECTS[k];document.body.classList.toggle('cut',!!P.cut);N=P.looks.length;step=360/N;
   document.querySelectorAll('.pill').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
-  const vw=innerWidth, cw=Math.max(118,Math.min(N<8?230:190,vw*(N>10?.11:N<8?.16:.135)));
+  const vw=innerWidth, cw=Math.max(118,Math.min(P.cut?250:N<8?230:190,vw*(N>10?.11:P.cut?.18:N<8?.16:.135)));
   ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',cw*1.78+'px');
   R=Math.max(cw*1.25, (cw+ (N>10?26:60))*N/(2*Math.PI));
   ring.innerHTML=Array.from({length:N},(_,i)=>`<div class="card" data-i="${i}"><div class="ph"><img src="${modelSrc(i)}" alt="Look ${i+1}" draggable="false"></div><div class="shade"></div><span class="tag mono">Look ${pad(i+1)}</span></div>`).join('');
@@ -330,8 +343,8 @@ function render(){
     const fi=frontIndex();
     cards.forEach((c,i)=>{
       const a=i*step+rot, r=a*Math.PI/180, z=Math.cos(r);
-      c.style.transform=`rotateY(${a}deg) translateZ(${R}px)`;
-      c.querySelector('.shade').style.opacity=(1-(z+1)/2)*.78;
+      c.style.transform=`rotateY(${a}deg) translateZ(${R}px)`+(P.cut?` rotateY(${-a}deg)`:'');
+      c.querySelector('.shade').style.opacity=(1-(z+1)/2)*.78;c.style.setProperty('--b',(1-(1-(z+1)/2)*.62).toFixed(3));
       c.classList.toggle('front',i===fi&&Math.abs(tgt-rot)<step*.5);
     });
     ring.style.transform=`rotateX(-6deg) translateZ(${-R*.35}px)`;
@@ -364,7 +377,7 @@ function layoutGrid(){
   ring.style.transform='none';
   cards.forEach((c,i)=>{const r=Math.floor(i/cols),k=i%cols,inRow=Math.min(cols,N-r*cols);
     const x=(k-(inRow-1)/2)*(cw+gap), y=(r-(rows-1)/2)*(ch+gap)-30;
-    c.style.transform=`translate3d(${x}px,${y}px,0)`;c.querySelector('.shade').style.opacity=0;c.classList.remove('front')});
+    c.style.transform=`translate3d(${x}px,${y}px,0)`;c.querySelector('.shade').style.opacity=0;c.style.setProperty('--b',1);c.classList.remove('front')});
 }
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
   if(b.dataset.mode===mode)return;mode=b.dataset.mode;
