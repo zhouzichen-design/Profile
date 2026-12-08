@@ -343,6 +343,13 @@
         #lightbox.hidden { display: none; }
         #lightbox.opacity-0 { opacity: 0; }
         #lightbox-close { position: absolute; top: 18px; right: 18px; z-index: 151; }
+        #case-view { position: fixed; inset: 0; z-index: 160; background: var(--bg); opacity: 0; transition: opacity .35s var(--ease); }
+        #case-view.is-open { opacity: 1; }
+        #case-view[hidden] { display: none; }
+        #case-view::before { content: 'LOADING'; position: absolute; inset: 0; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .2em; color: var(--muted); animation: caseLoading 1.2s ease-in-out infinite alternate; }
+        @keyframes caseLoading { from { opacity: .25; } to { opacity: 1; } }
+        #case-view iframe { position: relative; z-index: 1; width: 100%; height: 100%; border: 0; display: block; }
+        body.case-open .cursor { opacity: 0; }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,.04); border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 4px; }
@@ -628,6 +635,11 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
         <div id="lightbox-content" class="max-w-[92vw] max-h-[92vh] w-full flex justify-center items-center relative"></div>
+    </div>
+
+    <!-- ================= 案例独立视图（iframe 叠层） ================= -->
+    <div id="case-view" role="dialog" aria-modal="true" aria-label="Case view" hidden>
+        <iframe id="case-frame" title="Case view" src="about:blank"></iframe>
     </div>
 
     <script>
@@ -1188,6 +1200,7 @@
         $('#wi-next').addEventListener('click', () => snapTo((activeIdx + 1) % list.length));
         $('#wi-open').addEventListener('click', () => openWork(list[activeIdx]));
         document.addEventListener('keydown', (e) => {
+            if (!caseView.hidden) return;
             if (!lightbox.classList.contains('hidden')) { if (e.key === 'Escape') closeLightbox(); return; }
             if (!stageVisible) return;
             if (e.key === 'ArrowRight') snapTo((activeIdx + 1) % list.length);
@@ -1325,77 +1338,45 @@
             return img;
         };
 
+        /* ---------- 案例独立视图（女童快反 Lookbook / 趋势报告 Atlas）：全屏 iframe 叠层 ---------- */
+        const CASE_VIEWS = {
+            '226_girl': () => 'views/lookbook.html?p=226',
+            '10d_girl': () => 'views/lookbook.html?p=10d',
+            'ppt': (w) => 'views/atlas.html?b=' + w.folder.split('/').pop()
+        };
+        const caseView = $('#case-view');
+        const caseFrame = $('#case-frame');
+        function openCaseView(url) {
+            cards.forEach(c => { const v = c.querySelector('video'); if (v) v.pause(); });
+            caseFrame.src = url + '&lang=' + currentLanguage;
+            caseView.hidden = false;
+            void caseView.offsetWidth;
+            caseView.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            document.body.classList.add('case-open');
+            caseFrame.addEventListener('load', () => caseFrame.focus(), { once: true });
+        }
+        function closeCaseView() {
+            caseView.classList.remove('is-open');
+            setTimeout(() => {
+                caseView.hidden = true;
+                caseFrame.src = 'about:blank';
+                document.body.style.overflow = '';
+                document.body.classList.remove('case-open');
+                if (activeIdx >= 0) setActive(activeIdx);
+            }, 350);
+        }
+        addEventListener('message', (e) => {
+            if (e.origin === location.origin && e.data && e.data.type === 'case-close') closeCaseView();
+        });
+
         function openWork(work) {
             if (!work) return;
             lightboxContent.innerHTML = '';
             const galleryType = work.gallery;
+            if (CASE_VIEWS[galleryType]) { openCaseView(CASE_VIEWS[galleryType](work)); return; }
 
-            if (galleryType === '226_girl') {
-                        // 226 快反画廊逻辑保持不变
-                        const scrollContainer = document.createElement('div');
-                        scrollContainer.className = 'w-full h-full max-h-[90vh] overflow-y-auto custom-scrollbar bg-black/50 p-4 rounded-xl flex flex-col items-center gap-6';
-                        
-                        const titleDiv = document.createElement('div');
-                        titleDiv.innerHTML = currentLanguage === 'zh'
-                            ? '<h3 class="text-white text-2xl font-bold tracking-widest text-center mt-4">226女中童快反系列 工作流展示</h3><p class="text-gray-400 text-sm text-center mb-4">草图 ➡️ 款式图 ➡️ 模特上身图</p>'
-                            : '<h3 class="text-white text-2xl font-bold tracking-widest text-center mt-4">226 Girls’ Rapid-Response Workflow</h3><p class="text-gray-400 text-sm text-center mb-4">Sketches ➡️ Flats ➡️ Model Looks</p>';
-                        scrollContainer.appendChild(titleDiv);
-
-                        scrollContainer.appendChild(createProtectedImage('image/aigc/226_cover.jpg', 'w-full max-w-4xl h-auto shadow-xl rounded'));
-                        
-                        const sketchTitle = document.createElement('h4'); sketchTitle.className = 'text-gray-300 font-bold tracking-widest uppercase mt-8 mb-2 border-b border-gray-600 pb-2 w-full max-w-4xl'; sketchTitle.innerText = 'Phase 1: Sketches (1-11)'; scrollContainer.appendChild(sketchTitle);
-                        for(let i=1; i<=11; i++) {
-                            const num = i.toString().padStart(2, '0');
-                            scrollContainer.appendChild(createProtectedImage(`image/aigc/226_girl/sketch_${num}.jpg`, 'w-full max-w-4xl h-auto shadow-xl rounded'));
-                        }
-
-                        const flatTitle = document.createElement('h4'); flatTitle.className = 'text-gray-300 font-bold tracking-widest uppercase mt-8 mb-2 border-b border-gray-600 pb-2 w-full max-w-4xl'; flatTitle.innerText = 'Phase 2: Flats (1-11)'; scrollContainer.appendChild(flatTitle);
-                        for(let i=1; i<=11; i++) {
-                            const num = i.toString().padStart(2, '0');
-                            scrollContainer.appendChild(createProtectedImage(`image/aigc/226_girl/flat_${num}.jpg`, 'w-full max-w-4xl h-auto shadow-xl rounded'));
-                        }
-
-                        const modelTitle = document.createElement('h4'); modelTitle.className = 'text-gray-300 font-bold tracking-widest uppercase mt-8 mb-2 border-b border-gray-600 pb-2 w-full max-w-4xl'; modelTitle.innerText = 'Phase 3: Model Fits (1-8)'; scrollContainer.appendChild(modelTitle);
-                        for(let i=1; i<=8; i++) {
-                            const num = i.toString().padStart(2, '0');
-                            scrollContainer.appendChild(createProtectedImage(`image/aigc/226_girl/model_${num}.jpg`, 'w-full max-w-4xl h-auto shadow-xl rounded'));
-                        }
-
-                        lightboxContent.appendChild(scrollContainer);
-
-                    } else if (galleryType === '10d_girl') {
-                        // 10D 快反画廊：与 226 相同的纵向工作流排版
-                        const scrollContainer = document.createElement('div');
-                        scrollContainer.className = 'w-full h-full max-h-[90vh] overflow-y-auto custom-scrollbar bg-black/50 p-4 rounded-xl flex flex-col items-center gap-6';
-
-                        const titleDiv = document.createElement('div');
-                        titleDiv.innerHTML = currentLanguage === 'zh'
-                            ? '<h3 class="text-white text-2xl font-bold tracking-widest text-center mt-4">10D 女中童快反系列 工作流展示</h3><p class="text-gray-400 text-sm text-center mb-4">草图 ➡️ 款式图 ➡️ 搭配方案 ➡️ 模特上身图</p>'
-                            : '<h3 class="text-white text-2xl font-bold tracking-widest text-center mt-4">10D Girls’ Rapid-Response Workflow</h3><p class="text-gray-400 text-sm text-center mb-4">Sketches ➡️ Flats ➡️ Outfit Boards ➡️ Model Looks</p>';
-                        scrollContainer.appendChild(titleDiv);
-
-                        scrollContainer.appendChild(createProtectedImage('image/aigc/10d_cover.jpg', 'w-full max-w-4xl h-auto shadow-xl rounded'));
-
-                        const phases = [
-                            ['Phase 1: Sketches (1-15)', 'sketch', 15],
-                            ['Phase 2: Flats (1-15)', 'flat', 15],
-                            ['Phase 3: Outfit Boards (1-11)', 'outfit', 11],
-                            ['Phase 4: Model Fits (1-18)', 'model', 18]
-                        ];
-                        phases.forEach(([label, prefix, count]) => {
-                            const phaseTitle = document.createElement('h4'); phaseTitle.className = 'text-gray-300 font-bold tracking-widest uppercase mt-8 mb-2 border-b border-gray-600 pb-2 w-full max-w-4xl'; phaseTitle.innerText = label; scrollContainer.appendChild(phaseTitle);
-                            for (let i = 1; i <= count; i++) {
-                                const num = i.toString().padStart(2, '0');
-                                scrollContainer.appendChild(createProtectedImage(`image/aigc/10d_girl/${prefix}_${num}.jpg`, 'w-full max-w-4xl h-auto shadow-xl rounded'));
-                            }
-                        });
-
-                        const posterTitle = document.createElement('h4'); posterTitle.className = 'text-gray-300 font-bold tracking-widest uppercase mt-8 mb-2 border-b border-gray-600 pb-2 w-full max-w-4xl'; posterTitle.innerText = 'Key Visual'; scrollContainer.appendChild(posterTitle);
-                        scrollContainer.appendChild(createProtectedImage('image/aigc/10d_girl/poster_main.jpg', 'w-full max-w-4xl h-auto shadow-xl rounded'));
-
-                        lightboxContent.appendChild(scrollContainer);
-
-                    } else if (galleryType === 'wind_friends') {
+            if (galleryType === 'wind_friends') {
                         const scrollContainer = document.createElement('div');
                         scrollContainer.className = 'w-full h-full max-h-[90vh] overflow-y-auto custom-scrollbar bg-[#0b0b0d] p-4 md:p-7 rounded-xl flex flex-col items-center gap-5';
 
@@ -1637,47 +1618,6 @@
 
                         lightboxContent.appendChild(wrapper);
 
-                    } else if (galleryType === 'ppt') {
-                        // 【已升级】企划 PPT 多图画廊解析逻辑 (新增自动前置 Cover 与全格式支持)
-                        const folderPath = work.folder;
-                        const totalCount = work.count;
-                        const titleText = work.title[currentLanguage];
-                        
-                        // 动态获取你在 HTML 中设置的扩展名，如果没有设置就默认用 .jpg
-                        const ext = work.ext || '.jpg'; 
-
-                        const scrollContainer = document.createElement('div');
-                        // 使用 flex-col 使图片上下连贯排列，形成长图阅读体验
-                        scrollContainer.className = 'w-full h-full max-h-[90vh] overflow-y-auto custom-scrollbar bg-black/50 p-4 rounded-xl flex flex-col items-center gap-0';
-                        
-                        const titleDiv = document.createElement('div');
-                        titleDiv.className = 'w-full max-w-5xl py-6 bg-black/80 sticky top-0 z-10 backdrop-blur-sm border-b border-gray-700 mb-4 flex justify-center shadow-lg';
-                        titleDiv.innerHTML = `<h3 class="text-white text-xl font-medium tracking-widest">${titleText}</h3>`;
-                        scrollContainer.appendChild(titleDiv);
-
-                        // 1. 始终先插入封面图 cover 
-                        // (这里直接智能读取你在卡片里写的 cover 图片路径，确保万无一失)
-                        const coverImgSrc = work.img;
-                        const coverElement = createProtectedImage(coverImgSrc, 'w-full max-w-5xl h-auto block');
-                        coverElement.onerror = function() { this.style.display = 'none'; };
-                        scrollContainer.appendChild(coverElement);
-
-                        // 2. 依次插入幻灯片 slide_01 到 slide_N
-                        for(let i = 1; i <= totalCount; i++) {
-                            const num = i.toString().padStart(2, '0');
-                            // 生成图片路径：如 image/fashion/426_theme_toddler_baby/slide_01.png
-                            const imgPath = `${folderPath}/slide_${num}${ext}`;
-                            
-                            // 去掉了圆角和阴影，让连续的 PPT 图片能无缝衔接
-                            const imgElement = createProtectedImage(imgPath, 'w-full max-w-5xl h-auto block');
-                            
-                            // 防止某些图片不存在导致布局断裂
-                            imgElement.onerror = function() { this.style.display = 'none'; };
-                            
-                            scrollContainer.appendChild(imgElement);
-                        }
-
-                        lightboxContent.appendChild(scrollContainer);
             } else {
                 if (work.video) {
                     const v = document.createElement('video');
