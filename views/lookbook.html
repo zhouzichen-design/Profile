@@ -87,7 +87,7 @@ body.cut .card img{filter:brightness(var(--b,1)) drop-shadow(0 18px 22px rgba(0,
 body.cut .card .ph:before{content:"";position:absolute;left:16%;right:16%;bottom:-1.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
 body.cut .card .ph:after{content:"";position:absolute;left:10%;right:10%;bottom:-2.2%;height:6%;border-radius:50%;border:1.5px solid var(--lime);box-shadow:0 0 22px rgba(212,255,58,.35),inset 0 0 14px rgba(212,255,58,.2);opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s var(--ease);pointer-events:none}
 body.cut .card.front .ph:after{opacity:1;transform:none}
-body.cut .card .tag{top:auto;bottom:-15%;left:50%;transform:translateX(-50%)}
+body.cut .card .tag{top:auto;bottom:-15%;left:50%;transform:translateX(-50%);white-space:nowrap}
 body.cut .look .fig .ph{background:transparent;box-shadow:none;overflow:visible}
 body.cut .look .fig .ph:before{content:"";position:absolute;left:14%;right:14%;bottom:-1%;height:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
 body.cut .look .fig img{position:relative;object-fit:contain;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
@@ -280,16 +280,18 @@ const T={zh:{girls:'女中童',ring:'环形',grid:'索引',poster:'主视觉海�
 const tx=(o)=>typeof o==='object'?o[LANG]:o;
 // item names are descriptive; numbers = sketch_/flat_ index
 const PROJECTS={
-  '226':{key:'226_girl',label:'226 · 6D',title:{zh:['女中童','快反系列'],en:['Girls’','Rapid-Response']},season:'226 SUMMER',
+  '226':{key:'226_girl',cut:true,label:'226 · 6D',title:{zh:['女中童','快反系列'],en:['Girls’','Rapid-Response']},season:'226 SUMMER',
     stats:[[{zh:'线稿',en:'Sketches'},11],[{zh:'款式图',en:'Flats'},11],[{zh:'上身',en:'Looks'},8]],
     items:{1:[{zh:'扎染星兔印花 T 恤',en:'Tie-dye star bunny tee'},'TOP'],2:[{zh:'蝴蝶结星星 T 恤',en:'Bow & star tee'},'TOP'],3:[{zh:'小猫贴布 T 恤',en:'Kitten appliqué tee'},'TOP'],4:[{zh:'吊带叠穿 T 恤 · 蓝',en:'Layered cami tee · blue'},'TOP'],5:[{zh:'吊带叠穿 T 恤 · 灰',en:'Layered cami tee · grey'},'TOP'],6:[{zh:'印花 T 恤短裤套装',en:'Print tee & shorts set'},'SET'],7:[{zh:'星点背心连衣裙 · 蓝',en:'Star-dot pinafore dress · blue'},'DRESS'],8:[{zh:'碎花背心连衣裙 · 米',en:'Floral pinafore dress · cream'},'DRESS'],9:[{zh:'侧织带阔腿裤 · 米白',en:'Side-stripe wide pants · ivory'},'BOTTOM'],10:[{zh:'侧织带阔腿裤 · 藏青',en:'Side-stripe wide pants · navy'},'BOTTOM'],11:[{zh:'双层百褶裙',en:'Double-layer pleated skirt'},'BOTTOM']},
     looks:[[[1,50,33],[9,50,70]],[[2,50,32],[11,50,60]],[[3,50,33],[10,50,70]],[[4,50,33],[9,50,70]],[[5,50,33],[10,50,70]],[[6,52,34]],[[7,50,40],[10,50,80]],[[8,50,45]]]},
-  '10d':{key:'10d_girl',label:'10D',title:{zh:['女中童','快反系列'],en:['Girls’','Rapid-Response']},season:'10D WINTER',
-    stats:[[{zh:'线稿',en:'Sketches'},15],[{zh:'款式图',en:'Flats'},15],[{zh:'搭配',en:'Boards'},11],[{zh:'上身',en:'Looks'},18]],
+  '10d':{key:'10d_girl',cut:true,label:'10D',title:{zh:['女中童','快反系列'],en:['Girls’','Rapid-Response']},season:'10D WINTER',
+    stats:[[{zh:'线稿',en:'Sketches'},15],[{zh:'款式图',en:'Flats'},15],[{zh:'搭配',en:'Boards'},11],[{zh:'上身',en:'Looks'},17]],
     items:{1:[{zh:'波点连帽羽绒服 · 紫',en:'Polka-dot hooded puffer · lilac'},'OUTER'],2:[{zh:'翅膀刺绣羽绒服 · 冰蓝',en:'Wing-embroidered puffer · ice blue'},'OUTER'],3:[{zh:'波点徽章羽绒服 · 白',en:'Polka-dot patch puffer · white'},'OUTER'],4:[{zh:'格纹徽章羽绒服 · 薄荷',en:'Check patch puffer · mint'},'OUTER'],5:[{zh:'格纹连帽羽绒服',en:'Check hooded puffer'},'OUTER'],6:[{zh:'连帽短款羽绒服 · 冰蓝',en:'Cropped hooded puffer · ice blue'},'OUTER'],7:[{zh:'星星拼袖针织开衫',en:'Star knit zip hoodie'},'OUTER'],8:[{zh:'毛领波点外套',en:'Fleece-hood polka-dot jacket'},'OUTER'],9:[{zh:'星星翻领毛衣',en:'Star shawl-collar sweater'},'KNIT'],10:[{zh:'爱心提花毛衣',en:'Heart jacquard sweater'},'KNIT'],11:[{zh:'字母荷叶边卫衣',en:'Logo ruffle-hem sweatshirt'},'TOP'],12:[{zh:'条纹假两件裙裤',en:'Stripe skirt-leggings'},'BOTTOM'],13:[{zh:'灰色休闲卫裤',en:'Grey jogger pants'},'BOTTOM'],14:[{zh:'波点阔腿裤',en:'Polka-dot wide pants'},'BOTTOM'],15:[{zh:'灰色百褶裙',en:'Grey pleated skirt'},'BOTTOM']},
     // [item,x%,y%] ; o = outfit board index
     looks:[{o:1,d:[[10,50,34],[12,50,70]]},{o:2,d:[[1,50,36],[12,50,74]]},{o:3,d:[[2,34,36],[10,51,30],[12,50,74]]},{o:3,d:[[2,50,36],[12,50,74]]},{o:4,d:[[9,50,34],[14,50,72]]},{o:5,d:[[3,34,38],[9,51,31],[14,50,74]]},{o:5,d:[[3,50,38],[14,50,74]]},{o:6,d:[[11,50,33],[15,50,62]]},{o:6,d:[[11,50,33],[15,50,62]]},{o:7,d:[[4,33,38],[11,51,30],[15,50,64]]},{o:7,d:[[4,50,38],[15,50,64]]},{o:8,d:[[8,33,40],[11,51,32],[15,50,64]]},{o:8,d:[[8,50,40],[15,50,64]]},{o:9,d:[[7,50,36],[13,50,72]]},{o:10,d:[[5,33,38],[7,51,32],[13,50,74]]},{o:10,d:[[5,50,38],[13,50,74]]},{o:11,d:[[6,33,38],[7,51,32],[13,50,74]]},{o:11,d:[[6,50,38],[13,50,74]]}]}
 };
+// m = model image number; 10D look 09 retired
+PROJECTS['10d'].looks.forEach((L,i)=>L.m=i+1);PROJECTS['10d'].looks.splice(8,1);
 PROJECTS.wind={key:'wind_friends',label:'WIND',season:'WIND FRIENDS',crumb:'AIGC · Product Visualization',flowLabel:'PRODUCT → ON-MODEL',
   pill:{zh:'风的朋友',en:'Wind Friends'},series:{zh:'风的朋友系列',en:'Friends of the Wind'},
   title:{zh:['风的朋友','产品视觉'],en:['Friends of','the Wind']},
@@ -317,11 +319,11 @@ let P,N,step,R,rot=0,tgt=0,cards=[],mode='ring',lookOpen=false,cur=0,li=0,lastIn
 $('#pills').innerHTML=Object.entries(PROJECTS).map(([k,p])=>`<button class="pill" data-p="${k}">${p.pill?tx(p.pill):p.label+' '+T.girls} <sup>${p.looks.length}</sup></button>`).join('');
 document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>load(b.dataset.p));
 
-function modelSrc(i){return P.model?P.model(i):`${BASE}${P.key}/model_${pad(i+1)}.jpg`}
+function modelSrc(i){const L=P.looks[i];return P.model?P.model(i):`${BASE}${P.key}/model_${pad((L&&L.m)||i+1)}.${P.cut?'webp':'jpg'}`}
 function load(k){
   P=PROJECTS[k];document.body.classList.toggle('cut',!!P.cut);N=P.looks.length;step=360/N;
   document.querySelectorAll('.pill').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
-  const vw=innerWidth, cw=Math.max(118,Math.min(P.cut?250:N<8?230:190,vw*(N>10?.11:P.cut?.18:N<8?.16:.135)));
+  const vw=innerWidth, cw=Math.max(118,Math.min(P.cut?(N>10?205:250):N<8?230:190,vw*(P.cut?(N>10?.14:.18):N>10?.11:N<8?.16:.135)));
   ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',cw*1.78+'px');
   R=Math.max(cw*1.25, (cw+ (N>10?26:60))*N/(2*Math.PI));
   ring.innerHTML=Array.from({length:N},(_,i)=>`<div class="card" data-i="${i}"><div class="ph"><img src="${modelSrc(i)}" alt="Look ${i+1}" draggable="false"></div><div class="shade"></div><span class="tag mono">Look ${pad(i+1)}</span></div>`).join('');
