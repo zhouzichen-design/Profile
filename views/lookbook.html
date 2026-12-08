@@ -123,10 +123,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .lk-nav{position:absolute;left:max(4vw,calc(50% - 560px));bottom:26px;display:flex;gap:10px;align-items:center;color:var(--muted)}
 
 /* receipt figures are zoomable */
-.flow figure,.outfit figure{cursor:zoom-in;transition:border-color .25s,transform .35s var(--ease),box-shadow .25s}
-.flow figure:hover,.outfit figure:hover{border-color:#111;transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.12)}
-.flow figure:after,.outfit figure:after{content:"";position:absolute;right:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4FF3A' stroke-width='3'%3E%3Cpath d='M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6'/%3E%3C/svg%3E") center/7px no-repeat;opacity:.5;transition:opacity .25s,transform .25s}
-.flow figure:hover:after,.outfit figure:hover:after{opacity:1;transform:scale(1.15)}
+.flow figure,.outfit figure,.series figure{cursor:zoom-in;transition:border-color .25s,transform .35s var(--ease),box-shadow .25s}
+.flow figure:hover,.outfit figure:hover,.series figure:hover{border-color:#111;transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.flow figure:after,.outfit figure:after,.series figure:after{content:"";position:absolute;right:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4FF3A' stroke-width='3'%3E%3Cpath d='M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6'/%3E%3C/svg%3E") center/7px no-repeat;opacity:.5;transition:opacity .25s,transform .25s}
+.flow figure:hover:after,.outfit figure:hover:after,.series figure:hover:after{opacity:1;transform:scale(1.15)}
 .outfit figure{position:relative}
 
 /* zoom proof viewer */
@@ -168,6 +168,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .z-strip .ar{flex:none;color:var(--dim);font-size:11px}
 @media (max-width:820px){.z-stage{inset:64px 12px 96px}.z-arr{display:none}.z-x{right:12px;top:12px}.z-cnt{left:16px;top:24px}.z-strip{bottom:16px}.z-strip button{width:44px;height:44px}.z-bot .bc{display:none}.z-bot .nm{font-size:14px}}
 
+/* wind: three-view flow + series strip + launch sheet */
+.flow.views{gap:5px}
+.flow.views figure{width:58px;height:58px}
+.series{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.series figure{width:46px;height:46px;background:#fff;border:1px solid #d8d5cc;border-radius:4px;overflow:hidden;position:relative;margin:0}
+.series figure img{width:100%;height:100%;object-fit:contain}
+.series figure:after{width:11px;height:11px;background-size:6px}
+.note{color:#6b6a66;font-size:10px;line-height:1.7;margin-top:6px}
+.launch{display:none;flex-direction:column;align-items:center;gap:16px;max-width:100vw}
+.poster.is-launch img#posterImg{display:none}
+.poster.is-launch .launch{display:flex}
+.launch .l-h{display:flex;align-items:center;gap:10px;color:var(--paper);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.launch .l-h i{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.launch .row5{display:flex;gap:12px;justify-content:safe center;overflow-x:auto;max-width:94vw;padding:4px 3vw;scrollbar-width:none}
+.launch .row5::-webkit-scrollbar{display:none}
+.launch figure{flex:none;height:min(68vh,640px,calc((94vw - 6vw - 48px) / 5 * 1.778));aspect-ratio:9/16;background:#161615;position:relative;margin:0;border-radius:10px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.launch figure img{width:100%;height:100%;object-fit:cover;display:block}
+.launch figure span{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:rgba(7,7,7,.75);color:var(--paper);font-size:9px;letter-spacing:.08em;backdrop-filter:blur(6px)}
+.launch .l-note{max-width:min(720px,90vw);text-align:center;color:var(--muted);font-size:12px;line-height:1.7;font-family:'Noto Sans SC','Inter Tight'}
+.launch .l-note b{color:var(--lime);font-weight:500}
+.launch .l-note{text-transform:none;letter-spacing:0}
+.launch figure span{text-transform:none;letter-spacing:.02em;max-width:calc(100% - 20px);text-align:right}
+@media (max-width:820px){.launch .row5{justify-content:flex-start;padding:4px 6vw;scroll-snap-type:x mandatory}.launch figure{height:min(62vh,520px);scroll-snap-align:center}.launch .l-note{font-size:11px;padding:0 6vw}}
+
 /* poster */
 .poster{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(7,7,7,.92)}
 .poster.open{display:grid}
@@ -183,7 +207,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div class="studio"><div class="floor"></div></div>
 
 <header class="top">
-  <div class="crumb mono">Work / <b>AIGC · Fast Fashion</b> / Lookbook</div>
+  <div class="crumb mono">Work / <b id="crumbB">AIGC · Fast Fashion</b> / Lookbook</div>
   <div class="pills" id="pills"></div>
   <div class="right">
     <div class="seg mono"><button class="on" data-mode="ring" id="tRing">环形</button><button data-mode="grid" id="tGrid">索引</button></div>
@@ -225,7 +249,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </div></div>
   <div class="z-strip" id="zStrip"></div>
 </div>
-<div class="poster" id="poster"><img id="posterImg" alt="Key visual"></div>
+<div class="poster" id="poster"><img id="posterImg" alt="Key visual"><div class="launch mono" id="launch"></div></div>
 
 <script>
 const BASE='../image/aigc/';
@@ -234,11 +258,11 @@ document.documentElement.lang=LANG==='en'?'en':'zh-CN';
 const T={zh:{girls:'女中童',ring:'环形',grid:'索引',poster:'主视觉海报',close:'关闭',back:'返回',
   hint:'拖动 / 滚轮 旋转<br>点击 <b>正前方</b> 模特 查看单品',nav:'<span>ESC 返回</span><span>·</span><span>← → 切换</span>',
   series:'女中童快反系列',board:'搭配方案',boardNote:'单品线稿 → 款式图<br>→ 搭配板 → 上身<br>同一套 AI 工作流完成',
-  total:'整组交付',prev:'← 上一套',next:'下一套 →',kSketch:'线稿',kFlat:'AI 款式图',kBoard:'搭配板',boardNm:'整套搭配方案',zClose:'关闭大图'},
+  total:'整组交付',prev:'← 上一套',next:'下一套 →',kSketch:'线稿',kFlat:'AI 款式图',kBoard:'搭配板',boardNm:'整套搭配方案',zClose:'关闭大图',launchT:'市场落地 · 品牌官宣',launchBadge:'品牌官方发布 · 非本人设计',launchNote:'<b>ⓘ 素材归属：</b>本区图片为品牌官方发布素材，仅用于佐证项目的最终落地；官宣图不属于本人设计交付。',views:{FRONT:'正面',SIDE:'侧面',BACK:'背面',PRODUCT:'产品图'},more:'系列其他单品',noItems:'本套的单品图未收录，系列单品见下方。'},
  en:{girls:'Girls',ring:'Ring',grid:'Index',poster:'Key visual',close:'Close',back:'Back',
   hint:'Drag / scroll to rotate<br>Click the <b>front</b> look for pieces',nav:'<span>ESC back</span><span>·</span><span>← → switch</span>',
   series:'Girls’ Rapid-Response',board:'Outfit board',boardNote:'Sketch → flat<br>→ outfit board → on-model<br>one AI workflow',
-  total:'Delivered',prev:'← Prev look',next:'Next look →',kSketch:'Sketch',kFlat:'AI flat',kBoard:'Board',boardNm:'Full outfit board',zClose:'Close'}}[LANG];
+  total:'Delivered',prev:'← Prev look',next:'Next look →',kSketch:'Sketch',kFlat:'AI flat',kBoard:'Board',boardNm:'Full outfit board',zClose:'Close',launchT:'Market launch · Official campaign',launchBadge:'Official brand material · Not my design',launchNote:'<b>ⓘ Asset credit:</b> official brand campaign images, shown only as evidence of the project’s market launch; they were not designed by me.',views:{FRONT:'Front',SIDE:'Side',BACK:'Back',PRODUCT:'Product'},more:'More in the series',noItems:'Product visuals for this look aren’t in the set—see the series below.'}}[LANG];
 const tx=(o)=>typeof o==='object'?o[LANG]:o;
 // item names are descriptive; numbers = sketch_/flat_ index
 const PROJECTS={
@@ -252,26 +276,49 @@ const PROJECTS={
     // [item,x%,y%] ; o = outfit board index
     looks:[{o:1,d:[[10,50,34],[12,50,70]]},{o:2,d:[[1,50,36],[12,50,74]]},{o:3,d:[[2,34,36],[10,51,30],[12,50,74]]},{o:3,d:[[2,50,36],[12,50,74]]},{o:4,d:[[9,50,34],[14,50,72]]},{o:5,d:[[3,34,38],[9,51,31],[14,50,74]]},{o:5,d:[[3,50,38],[14,50,74]]},{o:6,d:[[11,50,33],[15,50,62]]},{o:6,d:[[11,50,33],[15,50,62]]},{o:7,d:[[4,33,38],[11,51,30],[15,50,64]]},{o:7,d:[[4,50,38],[15,50,64]]},{o:8,d:[[8,33,40],[11,51,32],[15,50,64]]},{o:8,d:[[8,50,40],[15,50,64]]},{o:9,d:[[7,50,36],[13,50,72]]},{o:10,d:[[5,33,38],[7,51,32],[13,50,74]]},{o:10,d:[[5,50,38],[13,50,74]]},{o:11,d:[[6,33,38],[7,51,32],[13,50,74]]},{o:11,d:[[6,50,38],[13,50,74]]}]}
 };
+PROJECTS.wind={key:'wind_friends',label:'WIND',season:'WIND FRIENDS',crumb:'AIGC · Product Visualization',flowLabel:'PRODUCT → ON-MODEL',
+  pill:{zh:'风的朋友',en:'Wind Friends'},series:{zh:'风的朋友系列',en:'Friends of the Wind'},
+  title:{zh:['风的朋友','产品视觉'],en:['Friends of','the Wind']},
+  model:i=>`${BASE}wind_friends/looks/look_${pad(i+1)}.jpg`,
+  img:n=>`${BASE}wind_friends/products/product_${n}.jpg`,
+  launch:['01','02','03','04','05'].map(n=>`${BASE}wind_friends/launch/official_${n}.jpg`),
+  stats:[[{zh:'头套方案',en:'Headpieces'},4],[{zh:'成衣单品',en:'Apparel'},6],[{zh:'上身',en:'Looks'},6]],
+  // v: product image numbers; 3 = front/side/back
+  items:{h1:[{zh:'粉色圆耳护目镜头套',en:'Pink round-ear goggle headpiece'},'HEADWEAR',['08','09','07']],
+    h2:[{zh:'棕色飞行员护目镜头套',en:'Brown aviator goggle headpiece'},'HEADWEAR',['13','14','15']],
+    h3:[{zh:'赛车头盔造型头套',en:'Racing-helmet headpiece'},'HEADWEAR',['22','23','24']],
+    h4:[{zh:'粉色小龙虾毛绒头套',en:'Pink crayfish plush headpiece'},'HEADWEAR',['25','26','27']],
+    a29:[{zh:'Race Winner 拼色羽绒服',en:'Race Winner colour-block puffer'},'OUTER',['29']],
+    a30:[{zh:'粉色涂鸦印花羽绒服',en:'Pink graffiti-print puffer'},'OUTER',['30']],
+    a32:[{zh:'银色赛车徽章羽绒服',en:'Silver racing-patch puffer'},'OUTER',['32']],
+    a33:[{zh:'赛车场景印花羽绒服',en:'Race-scene print puffer'},'OUTER',['33']],
+    a39:[{zh:'银色蝴蝶绗缝羽绒服',en:'Silver butterfly-quilted puffer'},'OUTER',['39']],
+    a37:[{zh:'银色蝴蝶绗缝半裙',en:'Silver butterfly-quilted skirt'},'BOTTOM',['37']]},
+  looks:[[['h4',50,9],['a30',50,39]],[['h1',50,12],['a39',50,37],['a37',50,54]],[['h3',50,15]],[['a32',50,41]],[['a33',50,40]],[]]};
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const ring=$('#ring'),scene=$('#scene');
 let P,N,step,R,rot=0,tgt=0,cards=[],mode='ring',lookOpen=false,cur=0,li=0,lastInput=performance.now(),hover=false;
 
-$('#pills').innerHTML=Object.entries(PROJECTS).map(([k,p])=>`<button class="pill" data-p="${k}">${p.label} ${T.girls} <sup>${p.looks.length}</sup></button>`).join('');
+$('#pills').innerHTML=Object.entries(PROJECTS).map(([k,p])=>`<button class="pill" data-p="${k}">${p.pill?tx(p.pill):p.label+' '+T.girls} <sup>${p.looks.length}</sup></button>`).join('');
 document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>load(b.dataset.p));
 
+function modelSrc(i){return P.model?P.model(i):`${BASE}${P.key}/model_${pad(i+1)}.jpg`}
 function load(k){
   P=PROJECTS[k];N=P.looks.length;step=360/N;
   document.querySelectorAll('.pill').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
-  const vw=innerWidth, cw=Math.max(118,Math.min(190,vw*(N>10?.11:.135)));
+  const vw=innerWidth, cw=Math.max(118,Math.min(N<8?230:190,vw*(N>10?.11:N<8?.16:.135)));
   ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',cw*1.78+'px');
   R=Math.max(cw*1.25, (cw+ (N>10?26:60))*N/(2*Math.PI));
-  ring.innerHTML=Array.from({length:N},(_,i)=>`<div class="card" data-i="${i}"><div class="ph"><img src="${BASE}${P.key}/model_${pad(i+1)}.jpg" alt="Look ${i+1}" draggable="false"></div><div class="shade"></div><span class="tag mono">Look ${pad(i+1)}</span></div>`).join('');
+  ring.innerHTML=Array.from({length:N},(_,i)=>`<div class="card" data-i="${i}"><div class="ph"><img src="${modelSrc(i)}" alt="Look ${i+1}" draggable="false"></div><div class="shade"></div><span class="tag mono">Look ${pad(i+1)}</span></div>`).join('');
   cards=[...ring.children];rot=tgt=0;
   $('#hIdx').textContent=`${P.season} — AIGC Workflow`;
   $('#hTitle').innerHTML=`<span class="reveal">${tx(P.title).map((t,i)=>`<span style="animation-delay:${i*.08}s">${t}</span>`).join('<br>')}</span>`;
   $('#hSub').innerHTML=P.stats.map(([a,b])=>`<span>${tx(a)} <b>${b}</b></span>`).join('<span>→</span>');
-  $('#posterImg').src=`${BASE}${P.key}/poster_main.jpg`;
+  $('#crumbB').textContent=P.crumb||'AIGC · Fast Fashion';
+  $('#poster').classList.toggle('is-launch',!!P.launch);$('#posterBtn').title=P.launch?T.launchT:T.poster;
+  if(P.launch){$('#launch').innerHTML=`<div class="l-h"><i></i>${T.launchT}</div><div class="row5">${P.launch.map(u=>`<figure><img src="${u}" alt=""><span>${T.launchBadge}</span></figure>`).join('')}</div><div class="l-note">${T.launchNote}</div>`}
+  else $('#posterImg').src=`${BASE}${P.key}/poster_main.jpg`;
   if(mode==='grid') layoutGrid();
 }
 
@@ -350,17 +397,26 @@ function showDots(){
 function hot(k,on){document.querySelectorAll(`.dot[data-k="${k}"],.item[data-k="${k}"]`).forEach(e=>e.classList.toggle('hot',on))}
 function buildReceipt(i){
   const L=lookData(i),pr=$('#printer'),key=P.key,now=new Date();
-  const items=L.d.map(([it],k)=>{const nm=tx(P.items[it][0]),cat=P.items[it][1];return `<div class="item" data-k="${k}"><span class="n">${pad(k+1)}</span><div><div class="nm">${nm}</div><div class="cat">${cat} · STYLE ${pad(it)}</div><div class="flow"><figure data-z="${2*k}"><img src="${BASE}${key}/sketch_${pad(it)}.jpg" alt=""><figcaption>SKETCH</figcaption></figure><span class="arr">→</span><figure data-z="${2*k+1}"><img src="${BASE}${key}/flat_${pad(it)}.jpg" alt=""><figcaption>AI FLAT</figcaption></figure></div></div></div>`}).join('');
-  const outfit=L.o?`<div class="hr"></div><div class="row"><span>${T.board}</span><span>BOARD ${pad(L.o)}</span></div><div class="outfit" style="margin-top:10px"><figure data-z="${2*L.d.length}"><img src="${BASE}${key}/outfit_${pad(L.o)}.jpg"></figure><div style="color:#6b6a66;line-height:1.7;font-size:10px">${T.boardNote}</div></div>`:'';
-  ZL=[];L.d.forEach(([it],k)=>{const nm=tx(P.items[it][0]),cat=`${P.items[it][1]} · STYLE ${pad(it)}`;
-    ZL.push({src:`${BASE}${key}/sketch_${pad(it)}.jpg`,kind:'s',nm,cat,k},{src:`${BASE}${key}/flat_${pad(it)}.jpg`,kind:'f',nm,cat,k})});
-  if(L.o)ZL.push({src:`${BASE}${key}/outfit_${pad(L.o)}.jpg`,kind:'b',nm:tx(T.boardNm),cat:`${P.season} · BOARD ${pad(L.o)}`,k:-1});
+  // each item -> list of images [{src,cap,kind}]
+  const flowOf=it=>P.img?P.items[it][2].map((n,j,a)=>({src:P.img(n),cap:a.length===3?['FRONT','SIDE','BACK'][j]:'PRODUCT',kind:'v'}))
+    :[{src:`${BASE}${key}/sketch_${pad(it)}.jpg`,cap:'SKETCH',kind:'s'},{src:`${BASE}${key}/flat_${pad(it)}.jpg`,cap:'AI FLAT',kind:'f'}];
+  const catOf=it=>P.img?`${P.items[it][1]} · ${P.items[it][2].length===3?'3-VIEW':'NO. '+P.items[it][2][0]}`:`${P.items[it][1]} · STYLE ${pad(it)}`;
+  ZL=[];
+  const items=L.d.map(([it],k)=>{const nm=tx(P.items[it][0]),cat=catOf(it),fl=flowOf(it);
+    const figs=fl.map(f=>{ZL.push({...f,nm,cat,k});return `<figure data-z="${ZL.length-1}"><img src="${f.src}" alt=""><figcaption>${f.cap}</figcaption></figure>`}).join(P.img?'':'<span class="arr">→</span>');
+    return `<div class="item" data-k="${k}"><span class="n">${pad(k+1)}</span><div><div class="nm">${nm}</div><div class="cat">${cat}</div><div class="flow${P.img?' views':''}">${figs}</div></div></div>`}).join('')||`<div class="note">${T.noItems}</div>`;
+  let outfit='';
+  if(L.o){ZL.push({src:`${BASE}${key}/outfit_${pad(L.o)}.jpg`,kind:'b',nm:tx(T.boardNm),cat:`${P.season} · BOARD ${pad(L.o)}`,k:-1});
+    outfit=`<div class="hr"></div><div class="row"><span>${T.board}</span><span>BOARD ${pad(L.o)}</span></div><div class="outfit" style="margin-top:10px"><figure data-z="${ZL.length-1}"><img src="${BASE}${key}/outfit_${pad(L.o)}.jpg"></figure><div style="color:#6b6a66;line-height:1.7;font-size:10px">${T.boardNote}</div></div>`}
+  if(P.img){const used=new Set(L.d.map(d=>d[0])),rest=Object.keys(P.items).filter(k=>!used.has(k));
+    if(rest.length)outfit+=`<div class="hr"></div><div class="row"><span>${T.more}</span><span>${pad(rest.length)} PCS</span></div><div class="series">${rest.map((it,j)=>{const nm=tx(P.items[it][0]),cat=catOf(it);
+      return flowOf(it).map((f,m)=>{ZL.push({...f,nm,cat,k:100+j});return m?'':`<figure data-z="${ZL.length-1}" title="${nm}"><img src="${f.src}" alt=""></figure>`}).join('')}).join('')}</div>`}
   zLookTxt=`Look ${pad(i+1)} / ${pad(N)}`;
   $('#receipt').innerHTML=`
-    <div class="r-h"><div class="brand">Zichen Zhou</div><div class="s">AIGC LOOKBOOK · ${P.season}</div><div class="s">${P.label} ${T.series}</div></div>
+    <div class="r-h"><div class="brand">Zichen Zhou</div><div class="s">AIGC LOOKBOOK · ${P.season}</div><div class="s">${P.series?tx(P.series):P.label+' '+T.series}</div></div>
     <div class="hr"></div>
     <div class="row"><span>LOOK ${pad(i+1)} / ${pad(N)}</span><span>${L.d.length} PCS</span></div>
-    <div class="row" style="color:#6b6a66;margin-top:4px"><span>SKETCH → ON-MODEL</span><span>${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}</span></div>
+    <div class="row" style="color:#6b6a66;margin-top:4px"><span>${P.flowLabel||'SKETCH → ON-MODEL'}</span><span>${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}</span></div>
     <div class="hr"></div>${items}${outfit}
     <div class="hr"></div>
     ${P.stats.map(([a,b])=>`<div class="row"><span>${tx(a)}</span><span>× ${pad(b)}</span></div>`).join('')}
@@ -369,14 +425,14 @@ function buildReceipt(i){
     <div class="barcode"></div>
     <div class="r-f">THANK YOU FOR VIEWING · ${P.key.toUpperCase()}</div>
     <div class="r-btns"><button class="ghost" id="rPrev">${T.prev}</button><button class="solid" id="rNext">${T.next}</button></div>`;
-  $('#lkIdx').textContent=`● Look ${pad(i+1)} / ${pad(N)}`;$('#lkProj').textContent=`${P.label} ${T.series}`;
+  $('#lkIdx').textContent=`● Look ${pad(i+1)} / ${pad(N)}`;$('#lkProj').textContent=P.series?tx(P.series):`${P.label} ${T.series}`;
   pr.classList.remove('printing');void pr.offsetWidth;$('#receipt').scrollTop=0;pr.classList.add('printing');
   document.querySelectorAll('.item').forEach(el=>{const k=+el.dataset.k;el.onmouseenter=()=>hot(k,true);el.onmouseleave=()=>hot(k,false)});
   $('#rPrev').onclick=()=>swap(-1);$('#rNext').onclick=()=>swap(1);
 }
 function swap(dir){
   const i=(li+dir+N)%N;li=i;goTo(i);const img=$('#figImg');
-  img.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*30}px)`}],{duration:180}).onfinish=()=>{img.src=`${BASE}${P.key}/model_${pad(i+1)}.jpg`;img.animate([{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});showDots()};
+  img.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*30}px)`}],{duration:180}).onfinish=()=>{img.src=modelSrc(i);img.animate([{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});showDots()};
   buildReceipt(i);
 }
 function closeLook(){const look=$('#look');look.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>{look.classList.remove('open');lookOpen=false;lastInput=performance.now()}}
@@ -394,8 +450,8 @@ function zFit(src){const st=$('#zStage').getBoundingClientRect(),im=new Image();
   if(im.complete&&im.naturalWidth)apply();else{im.onload=apply;apply()}}
 function zFill(){const z=ZL[zi],chip=$('#zChip');
   $('#zImg').src=z.src;zFit(z.src);
-  $('#zLook').textContent=zLookTxt+(z.k>=0?` · ${pad(z.k+1)}`:'');
-  chip.textContent=z.kind==='s'?T.kSketch:z.kind==='f'?T.kFlat:T.kBoard;chip.className='z-chip'+(z.kind==='f'?' ai':z.kind==='b'?' bd':'');
+  $('#zLook').textContent=zLookTxt+(z.k>=100?' · SERIES':z.k>=0?` · ${pad(z.k+1)}`:'');
+  chip.textContent=z.kind==='s'?T.kSketch:z.kind==='f'?T.kFlat:z.kind==='v'?T.views[z.cap]:T.kBoard;chip.className='z-chip'+(z.kind==='f'||(z.kind==='v'&&z.cap!=='PRODUCT')?' ai':z.kind==='b'||z.cap==='PRODUCT'?' bd':'');
   $('#zNm').textContent=z.nm;$('#zCat').textContent=z.cat;
   $('#zCnt').innerHTML=`<b>●</b> ${pad(zi+1)} / ${pad(ZL.length)}`;
   [...$('#zStrip').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.z===zi));
